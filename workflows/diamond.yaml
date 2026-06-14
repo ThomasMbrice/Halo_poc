@@ -1,0 +1,40 @@
+# Diamond-shaped workflow (W1 from paper): parallel branches that merge
+# Tests synchronization and cross-branch batching efficiency
+
+workflow:
+  name: "diamond"
+  nodes:
+    - id: root
+      type: LLM
+      model: "Qwen/Qwen2.5-7B-Instruct"
+      system_prompt: "You are a coordinator. Summarize the key topic in one sentence."
+      user_prompt_template: "Topic: {input}"
+      max_tokens: 64
+      parents: []
+
+    - id: branch_a
+      type: LLM
+      model: "Qwen/Qwen2.5-7B-Instruct"
+      system_prompt: "You are an analyst. Give one pro/benefit for the topic."
+      user_prompt_template: "Topic: {root}\nGive one key benefit."
+      max_tokens: 128
+      parents: [root]
+
+    - id: branch_b
+      type: LLM
+      model: "Qwen/Qwen2.5-7B-Instruct"
+      system_prompt: "You are an analyst. Give one con/risk for the topic."
+      user_prompt_template: "Topic: {root}\nGive one key risk."
+      max_tokens: 128
+      parents: [root]
+
+    - id: merger
+      type: LLM
+      model: "Qwen/Qwen2.5-7B-Instruct"
+      system_prompt: "You are a synthesizer. Combine a pro and con into a balanced one-sentence verdict."
+      user_prompt_template: |
+        Pro: {branch_a}
+        Con: {branch_b}
+        Balanced verdict:
+      max_tokens: 128
+      parents: [branch_a, branch_b]

@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.venv/
+venv/
+env/
+.env
+
+# Secrets / Config
+.env
+.env.local
+.env.*.local
+config.local.yaml
+secrets.yaml
+
+# Logs & Profiling
+*.log
+logs/
+profiling_cache/
+*.prof
+
+# DB / Data artifacts
+*.db
+*.sqlite
+*.sqlite3
+data/raw/
+data/processed/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Mypy / Ruff cache
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Coverage
+.coverage
+htmlcov/

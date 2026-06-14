@@ -1,0 +1,71 @@
+# Halo PoC Configuration
+# Copy this file to config.local.yaml and fill in your secrets (never commit config.local.yaml)
+
+# ── LLM Backend ────────────────────────────────────────────────────────────────
+llm:
+  # "huggingface" | "openai" | "vllm"
+  provider: huggingface
+
+  huggingface:
+    api_key: "${HUGGINGFACE_API_KEY}"          # or paste key directly in config.local.yaml
+    base_url: "https://router.huggingface.co/v1"
+    # Default models for each worker slot; override per workflow node
+    default_models:
+      - "Qwen/Qwen2.5-14B-Instruct"
+      - "Qwen/Qwen2.5-7B-Instruct"
+    max_tokens: 1024
+    temperature: 0.0
+
+  openai:
+    api_key: "${OPENAI_API_KEY}"
+    base_url: "https://api.openai.com/v1"
+    default_models:
+      - "gpt-4o-mini"
+
+  vllm:
+    base_url: "http://localhost:8000/v1"
+    api_key: "token-abc123"
+    default_models:
+      - "Qwen/Qwen2.5-14B-Instruct"
+
+# ── Database (Tool Nodes) ───────────────────────────────────────────────────────
+database:
+  # "sqlite" | "postgresql"
+  provider: sqlite
+  sqlite:
+    path: "data/halo_poc.db"
+  postgresql:
+    host: "localhost"
+    port: 5432
+    database: "halo_poc"
+    user: "${POSTGRES_USER}"
+    password: "${POSTGRES_PASSWORD}"
+
+# ── Optimizer ──────────────────────────────────────────────────────────────────
+optimizer:
+  # Cost model weights
+  mu: 0.7         # makespan vs total-load tradeoff (0=minimize sum, 1=minimize max)
+  lambda_: 0.1    # per-epoch overhead penalty (discourages too many tiny epochs)
+
+  # Solver limits (PoC: pure Python DP)
+  max_frontier_size: 8     # prune search if frontier > N nodes (greedy fallback)
+  memo_max_entries: 50000  # cap memoization table to avoid OOM
+
+  # Profiling
+  tool_latency_window: 50  # moving average window for tool latency estimation
+  model_load_penalty_seconds: 30.0  # estimated GPU model swap time
+
+# ── Processor ──────────────────────────────────────────────────────────────────
+processor:
+  gpu_workers: 1           # number of concurrent LLM worker slots
+  cpu_workers: 4           # thread pool size for SQL/HTTP/local function ops
+  request_coalescing: true # deduplicate identical tool calls across workflows
+  opportunistic_exec: true # fill idle cycles with ready tasks
+  coordinator_poll_ms: 50  # event loop tick rate
+
+# ── Metrics & Logging ──────────────────────────────────────────────────────────
+metrics:
+  enabled: true
+  log_level: INFO          # DEBUG | INFO | WARNING | ERROR
+  trace_epochs: true       # log per-epoch scheduling decisions
+  trace_coalescing: true   # log coalesced requests

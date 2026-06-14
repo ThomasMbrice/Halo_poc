@@ -1,0 +1,50 @@
+# Example workflow from the Halo paper: revenue anomaly analysis
+# Mirrors Figure 1: Planner → Searcher/Connector → Analyzer → Editor
+
+workflow:
+  name: "revenue_analysis"
+  nodes:
+    - id: planner
+      type: LLM
+      model: "Qwen/Qwen2.5-7B-Instruct"
+      system_prompt: >
+        You are a planning agent. Given a business question, break it into
+        a structured investigation plan with clear steps. Be concise.
+      user_prompt_template: "Business question: {input}\n\nCreate a brief investigation plan."
+      max_tokens: 256
+      temperature: 0.0
+      parents: []
+
+    - id: analyzer
+      type: LLM
+      model: "Qwen/Qwen2.5-7B-Instruct"
+      system_prompt: >
+        You are a data analyst. Given an investigation plan and business context,
+        identify the most likely root causes and provide evidence-based hypotheses.
+      user_prompt_template: |
+        Investigation plan:
+        {planner}
+
+        Original question: {input}
+
+        Provide a concise analysis with 2-3 hypotheses.
+      max_tokens: 512
+      temperature: 0.0
+      parents: [planner]
+
+    - id: editor
+      type: LLM
+      model: "Qwen/Qwen2.5-7B-Instruct"
+      system_prompt: >
+        You are a business writer. Synthesize the analysis into a clear,
+        executive-ready summary with actionable recommendations.
+      user_prompt_template: |
+        Analysis:
+        {analyzer}
+
+        Original question: {input}
+
+        Write a concise executive summary (3-4 sentences) with one key recommendation.
+      max_tokens: 256
+      temperature: 0.0
+      parents: [analyzer]
